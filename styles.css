@@ -1,0 +1,526 @@
+:root {
+  --bg: #0b0f17;
+  --panel: #131a26;
+  --panel-alt: #182232;
+  --border: #263349;
+  --text: #e2e8f0;
+  --muted: #8b9bb4;
+  --cpu: #38bdf8;
+  --dma: #f59e0b;
+  --ram: #10b981;
+  --danger: #ef4444;
+  --mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.brand .badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dma);
+  letter-spacing: 1px;
+}
+
+.brand h1 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.controls {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mode-group, .exec-group {
+  display: flex;
+  gap: 6px;
+}
+
+button, select, .file-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button:hover, select:hover, .file-btn:hover {
+  border-color: #475569;
+}
+
+.mode-btn.active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: var(--dma);
+  color: var(--dma);
+}
+
+.btn.primary {
+  background: #0284c7;
+  border-color: #0ea5e9;
+  color: #fff;
+}
+
+.btn.accent {
+  background: #059669;
+  border-color: #10b981;
+  color: #fff;
+}
+
+.btn.danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: var(--danger);
+  color: #fca5a5;
+}
+
+.btn.small, .file-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+/* Telemetry Strip */
+.telemetry-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 20px;
+  background: #0e1420;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric .label, .timing-strip-wrapper .label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric .value {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cpu-color { color: var(--cpu); }
+.dma-color { color: var(--dma); }
+.warn-color { color: var(--danger); }
+
+.timing-strip-wrapper {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timing-strip {
+  display: flex;
+  gap: 4px;
+}
+
+.cycle-slot {
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.cycle-slot.CPU {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--cpu);
+  color: var(--cpu);
+}
+
+.cycle-slot.DMA {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: var(--dma);
+  color: var(--dma);
+}
+
+/* Main 3-Column Layout */
+.workspace {
+  display: grid;
+  grid-template-columns: 350px 1fr 340px;
+  gap: 14px;
+  padding: 14px;
+  flex: 1;
+}
+
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.input-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bulk-drawer {
+  background: #090d14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bulk-drawer.hidden {
+  display: none;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dma);
+}
+
+.drawer-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 6px;
+}
+
+.bulk-drawer input[type="text"], .bulk-drawer select {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  width: 100%;
+}
+
+#asm-editor {
+  width: 100%;
+  flex: 1;
+  min-height: 310px;
+  background: #090d14;
+  color: #a5f3fc;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.status-box {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--panel-alt);
+  color: #94a3b8;
+  border-left: 3px solid var(--cpu);
+}
+
+.status-box.error {
+  border-left-color: var(--danger);
+  color: #fca5a5;
+}
+
+/* Architecture Panel */
+.arch-grid {
+  display: grid;
+  grid-template-columns: 1fr 180px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.hw-block {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: 0.2s;
+}
+
+.hw-block.active-cpu {
+  border-color: var(--cpu);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.15);
+}
+
+.hw-block.active-dma {
+  border-color: var(--dma);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.2);
+}
+
+.hw-block.stalled {
+  border-color: var(--danger);
+  opacity: 0.85;
+}
+
+.hw-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.state-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #0b0f17;
+  color: var(--text);
+}
+
+.reg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.reg {
+  background: #0b0f17;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.reg span {
+  color: var(--muted);
+}
+
+.pins {
+  display: flex;
+  gap: 8px;
+}
+
+.pin {
+  flex: 1;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px;
+  border-radius: 4px;
+  background: #0b0f17;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.pin.high {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: var(--dma);
+  color: var(--dma);
+  font-weight: 700;
+}
+
+.bus-corridor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bus-line {
+  background: #0b0f17;
+  border: 1px dashed #334155;
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+  font-family: var(--mono);
+}
+
+.bus-line.cpu-bus {
+  border-style: solid;
+  border-color: var(--cpu);
+}
+
+.bus-line.dma-bus {
+  border-style: solid;
+  border-color: var(--dma);
+}
+
+.bus-name {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.bus-val {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+}
+
+/* Execution Log */
+.log-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #090d14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 190px;
+}
+
+.log-header {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--panel-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.log-list {
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-y: auto;
+  max-height: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.log-entry.DMA { color: #fcd34d; }
+.log-entry.CPU { color: #7dd3fc; }
+.log-entry.SYS { color: #6ee7b7; }
+
+/* Memory & I/O Grids */
+.hex-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.mem-cell {
+  background: #090d14;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 2px;
+  text-align: center;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: 0.12s;
+}
+
+.mem-cell:hover {
+  border-color: var(--cpu);
+}
+
+.mem-cell.highlight-dma {
+  border-color: var(--dma);
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.mem-cell.highlight-cpu {
+  border-color: var(--cpu);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.mem-addr {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.mem-val {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.io-header {
+  margin-top: 6px;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+}

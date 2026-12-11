@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DMA Controller Simulator — COA Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">COA // 8237A ARCHITECTURE</span>
+      <h1>Direct Memory Access (DMA) Controller Simulator</h1>
+    </div>
+    <div class="controls">
+      <div class="mode-group" role="group" aria-label="DMA Transfer Mode">
+        <button class="mode-btn active" data-mode="BURST">Burst Mode</button>
+        <button class="mode-btn" data-mode="CYCLE_STEAL">Cycle Stealing</button>
+        <button class="mode-btn" data-mode="TRANSPARENT">Transparent</button>
+      </div>
+      <div class="exec-group">
+        <button id="btn-assemble" class="btn secondary">Assemble</button>
+        <button id="btn-step" class="btn primary">Step Cycle</button>
+        <button id="btn-run" class="btn accent">Run</button>
+        <button id="btn-reset" class="btn danger">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="telemetry-bar">
+    <div class="metric">
+      <span class="label">Total Clock Cycles</span>
+      <span class="value" id="stat-total">0</span>
+    </div>
+    <div class="metric">
+      <span class="label">CPU Bus Cycles</span>
+      <span class="value cpu-color" id="stat-cpu">0</span>
+    </div>
+    <div class="metric">
+      <span class="label">DMA Bus Cycles</span>
+      <span class="value dma-color" id="stat-dma">0</span>
+    </div>
+    <div class="metric">
+      <span class="label">CPU Stall Cycles</span>
+      <span class="value warn-color" id="stat-stall">0</span>
+    </div>
+    <div class="metric">
+      <span class="label">Bus Master</span>
+      <span class="value" id="stat-master">CPU</span>
+    </div>
+    <div class="timing-strip-wrapper">
+      <span class="label">16-Cycle Bus Ownership Trace</span>
+      <div class="timing-strip" id="timing-strip"></div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <!-- Left Column: Assembly Editor + Custom Input Loader -->
+    <section class="panel editor-panel">
+      <div class="panel-header">
+        <h2>COA Assembly Editor</h2>
+        <select id="preset-select" aria-label="Load Preset Program">
+          <option value="io_to_ram">Preset 1: I/O → RAM Read (8B)</option>
+          <option value="ram_to_io">Preset 2: RAM → I/O Write (5B)</option>
+          <option value="transparent_test">Preset 3: Transparent Mode Test</option>
+          <option value="stress_test">Preset 4: High-Contention Stress</option>
+        </select>
+      </div>
+
+      <!-- Custom Input Loader Bar -->
+      <div class="input-bar">
+        <label class="file-btn" title="Upload .asm or .txt file">
+          Upload .asm
+          <input type="file" id="file-asm-upload" accept=".asm,.txt" hidden />
+        </label>
+        <button id="btn-toggle-io-loader" class="btn small">Bulk I/O Input</button>
+        <button id="btn-toggle-ram-loader" class="btn small">Bulk RAM Input</button>
+      </div>
+
+      <!-- Collapsible Bulk Hex/ASCII Input Drawer -->
+      <div class="bulk-drawer hidden" id="bulk-drawer">
+        <div class="drawer-header">
+          <span id="drawer-title">Load I/O Peripheral Buffer</span>
+          <button id="btn-close-drawer" class="btn small">✕</button>
+        </div>
+        <div class="drawer-row">
+          <input type="text" id="drawer-offset" value="0x00" placeholder="Start (0x00)" title="Start Address/Index" />
+          <select id="drawer-format">
+            <option value="HEX">Hex Bytes (e.g. 48 45 4C 4C 4F)</option>
+            <option value="ASCII">ASCII Text (e.g. HELLO DMA)</option>
+            <option value="DEC">Decimal CSV (e.g. 10, 20, 30)</option>
+          </select>
+        </div>
+        <input type="text" id="drawer-payload" placeholder="Enter bytes or text..." />
+        <button id="btn-apply-bulk" class="btn primary small">Inject Into Buffer</button>
+      </div>
+
+      <textarea id="asm-editor" spellcheck="false"></textarea>
+      <div class="status-box" id="asm-status">Ready. Click Assemble or Step Cycle.</div>
+    </section>
+
+    <!-- Center Column: Hardware Architecture & Animated Buses -->
+    <section class="panel arch-panel">
+      <div class="panel-header">
+        <h2>Hardware Bus Architecture</h2>
+        <span class="pill" id="bus-activity">IDLE</span>
+      </div>
+
+      <div class="arch-grid">
+        <!-- CPU Block -->
+        <div class="hw-block cpu-block" id="block-cpu">
+          <div class="hw-title">
+            <span>CENTRAL PROCESSING UNIT (CPU)</span>
+            <span class="state-tag" id="cpu-state-tag">ACTIVE</span>
+          </div>
+          <div class="reg-grid">
+            <div class="reg"><span>PC</span><strong id="reg-pc">0x00</strong></div>
+            <div class="reg"><span>IR</span><strong id="reg-ir">NOP</strong></div>
+            <div class="reg"><span>R0</span><strong id="reg-r0">0x00</strong></div>
+            <div class="reg"><span>R1</span><strong id="reg-r1">0x00</strong></div>
+            <div class="reg"><span>R2</span><strong id="reg-r2">0x00</strong></div>
+            <div class="reg"><span>R3</span><strong id="reg-r3">0x00</strong></div>
+          </div>
+          <div class="pins">
+            <span class="pin" id="pin-hold">HOLD: 0</span>
+            <span class="pin" id="pin-hlda">HLDA: 0</span>
+          </div>
+        </div>
+
+        <!-- System Buses -->
+        <div class="bus-corridor">
+          <div class="bus-line" id="bus-addr">
+            <span class="bus-name">ADDRESS BUS [8-bit]</span>
+            <span class="bus-val" id="val-addr">0x00</span>
+          </div>
+          <div class="bus-line" id="bus-data">
+            <span class="bus-name">DATA BUS [8-bit]</span>
+            <span class="bus-val" id="val-data">0x00</span>
+          </div>
+          <div class="bus-line" id="bus-ctrl">
+            <span class="bus-name">CONTROL BUS</span>
+            <span class="bus-val" id="val-ctrl">IDLE</span>
+          </div>
+        </div>
+
+        <!-- DMA Controller Block -->
+        <div class="hw-block dma-block" id="block-dma">
+          <div class="hw-title">
+            <span>DMA CONTROLLER (8237A)</span>
+            <span class="state-tag" id="dma-state-tag">STANDBY</span>
+          </div>
+          <div class="reg-grid">
+            <div class="reg"><span>MAR (Addr)</span><strong id="dma-mar">0x00</strong></div>
+            <div class="reg"><span>WCR (Count)</span><strong id="dma-wcr">0</strong></div>
+            <div class="reg"><span>CTRL</span><strong id="dma-ctrl">0 (IDLE)</strong></div>
+            <div class="reg"><span>FIFO Ptr</span><strong id="dma-ptr">0x00</strong></div>
+          </div>
+          <div class="pins">
+            <span class="pin" id="pin-dreq">DREQ: 0</span>
+            <span class="pin" id="pin-dack">DACK: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Execution Log -->
+      <div class="log-container">
+        <div class="log-header">Cycle-by-Cycle Execution Trace</div>
+        <div class="log-list" id="exec-log"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: RAM & I/O Buffer Inspector -->
+    <section class="panel mem-panel">
+      <div class="panel-header">
+        <h2>Main Memory (RAM 0x00–0x3F)</h2>
+        <button id="btn-clear-mem" class="btn small">Clear RAM/IO</button>
+      </div>
+      <div class="hex-grid" id="ram-grid"></div>
+
+      <div class="panel-header io-header">
+        <h2>I/O Peripheral FIFO Buffer (16B)</h2>
+        <span class="hint">Click cell or use Bulk Input</span>
+      </div>
+      <div class="hex-grid io-grid" id="io-grid"></div>
+    </section>
+  </main>
+
+  <script src="presets.js"></script>
+  <script src="assembler.js"></script>
+  <script src="simulator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
